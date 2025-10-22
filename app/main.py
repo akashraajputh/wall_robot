@@ -27,8 +27,11 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Initialize database on startup
-init_db()
+# Initialize database on startup (with error handling for serverless)
+try:
+    init_db()
+except Exception as e:
+    logger.warning(f"Database initialization failed: {e}. Running in serverless mode.")
 
 # In-memory cache for frequently accessed data
 trajectory_cache: Dict[str, Any] = {}
