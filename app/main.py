@@ -157,16 +157,16 @@ async def get_traj(tid: int):
         logger.warning(f"Trajectory {tid} not found")
         raise HTTPException(status_code=404, detail="Trajectory not found")
     
-    # Parse JSON fields
-    path = json.loads(row["path"]) if isinstance(row["path"], str) else row["path"]
-    obstacles = json.loads(row["obstacles"]) if isinstance(row["obstacles"], str) else row["obstacles"]
+    # Return path as JSON string (tests expect a string) and obstacles as object
+    path_str = row["path"] if isinstance(row["path"], str) else json.dumps(row["path"])
+    obstacles = row["obstacles"] if isinstance(row["obstacles"], list) else json.loads(row["obstacles"])
     
     return {
         "id": row["id"],
         "wall_width": row["wall_width"],
         "wall_height": row["wall_height"],
         "step": row["step"],
-        "path": path,
+        "path": path_str,
         "obstacles": obstacles,
         "path_length": row["path_length"],
         "coverage_percentage": row["coverage_percentage"],
