@@ -283,8 +283,4 @@ For issues and questions:
 
 **Built with ❤️ for autonomous robotics and intelligent path planning**
 
-## 📞 Contact
-
-- **GitHub**: [@yourusername](https://github.com/yourusername)
-- **Email**: your.email@example.com
-- **Project Link**: [https://github.com/yourusername/wall_robot](https://github.com/yourusername/wall_robot)
+ 
