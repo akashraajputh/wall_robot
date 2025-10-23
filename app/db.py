@@ -122,50 +122,42 @@ def save_trajectory(wall_width, wall_height, step, path, obstacles=None, process
         return 1
 
 def get_trajectory(tid):
-    try:
-        with get_conn() as conn:
-            cur = conn.cursor()
-            cur.execute("SELECT * FROM trajectory WHERE id = ?", (tid,))
-            row = cur.fetchone()
-            if not row:
-                return None
-            return dict(row)
-    except Exception as e:
-        print(f"Database get error: {e}")
-        return None
+    with get_conn() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM trajectory WHERE id = ?", (tid,))
+        row = cur.fetchone()
+        if not row:
+            return None
+        return dict(row)
 
 def list_trajectories(limit=20, offset=0, wall_width=None, wall_height=None, min_coverage=None):
-    try:
-        with get_conn() as conn:
-            cur = conn.cursor()
-            
-            # Build query with optional filters
-            query = "SELECT id, wall_width, wall_height, step, path_length, coverage_percentage, processing_time_ms, created_at FROM trajectory"
-            conditions = []
-            params = []
-            
-            if wall_width is not None:
-                conditions.append("wall_width = ?")
-                params.append(wall_width)
-            if wall_height is not None:
-                conditions.append("wall_height = ?")
-                params.append(wall_height)
-            if min_coverage is not None:
-                conditions.append("coverage_percentage >= ?")
-                params.append(min_coverage)
-            
-            if conditions:
-                query += " WHERE " + " AND ".join(conditions)
-            
-            query += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
-            params.extend([limit, offset])
-            
-            cur.execute(query, params)
-            rows = cur.fetchall()
-            return [dict(r) for r in rows]
-    except Exception as e:
-        print(f"Database list error: {e}")
-        return []
+    with get_conn() as conn:
+        cur = conn.cursor()
+        
+        # Build query with optional filters
+        query = "SELECT id, wall_width, wall_height, step, path_length, coverage_percentage, processing_time_ms, created_at FROM trajectory"
+        conditions = []
+        params = []
+        
+        if wall_width is not None:
+            conditions.append("wall_width = ?")
+            params.append(wall_width)
+        if wall_height is not None:
+            conditions.append("wall_height = ?")
+            params.append(wall_height)
+        if min_coverage is not None:
+            conditions.append("coverage_percentage >= ?")
+            params.append(min_coverage)
+        
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
+        
+        query += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
+        params.extend([limit, offset])
+        
+        cur.execute(query, params)
+        rows = cur.fetchall()
+        return [dict(r) for r in rows]
 
 def get_trajectory_stats():
     """Get comprehensive statistics about stored trajectories"""
